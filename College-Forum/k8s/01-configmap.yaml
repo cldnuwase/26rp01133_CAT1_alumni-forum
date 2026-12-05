@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: college-forum-config
+  namespace: college-forum
+data:
+  PORT: "5001"
+  NODE_ENV: production
+  JWT_EXPIRES_IN: 24h

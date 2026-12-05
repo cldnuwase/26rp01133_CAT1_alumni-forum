@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: college-forum-frontend
+  namespace: college-forum
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: college-forum-frontend
+  template:
+    metadata:
+      labels:
+        app: college-forum-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: college-forum-frontend:docker-desktop-k8s
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

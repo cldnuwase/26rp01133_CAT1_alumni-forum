@@ -1,0 +1,49 @@
+services:
+  # Optional local database; the default stack uses DATABASE_URL from .env.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["local-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-college_forum_db}
+      POSTGRES_USER: ${DB_USER:-college_forum_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local_dev_password_change_me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: 5001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-college_forum_db}
+      DB_USER: ${DB_USER:-college_forum_user}
+      DB_PASSWORD: ${DB_PASSWORD:-local_dev_password_change_me}
+    ports:
+      - "5002:5001"
+    volumes:
+      - uploads_data:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:5002/api}
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  uploads_data:
